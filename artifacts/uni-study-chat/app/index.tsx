@@ -4,6 +4,7 @@ import type {
   StudyChatRequestMode,
 } from '@workspace/api-client-react';
 import { fetch as expoFetch } from 'expo/fetch';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import Animated, {
   FadeInDown,
@@ -130,6 +131,18 @@ function MessageRow({
   colors: ReturnType<typeof useColors>;
 }) {
   const isUser = message.role === 'user';
+  const messageText = (
+    <Text
+      selectable
+      style={[
+        styles.messageText,
+        { color: isUser ? colors.primaryForeground : colors.foreground },
+      ]}
+    >
+      {message.content}
+    </Text>
+  );
+
   return (
     <Animated.View
       entering={FadeInUp.duration(260).springify()}
@@ -140,24 +153,25 @@ function MessageRow({
           <Ionicons name="sparkles-outline" size={15} color={colors.primary} />
         </View>
       )}
-      <View
-        style={[
-          styles.messageBubble,
-          isUser
-            ? { backgroundColor: colors.primary }
-            : { backgroundColor: colors.card, borderColor: colors.border },
-        ]}
-      >
-        <Text
-          selectable
+      {isUser ? (
+        <LinearGradient
+          colors={[colors.rainbowBlue, colors.rainbowViolet, colors.rainbowPink]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={[styles.messageBubble, styles.userBubble]}
+        >
+          {messageText}
+        </LinearGradient>
+      ) : (
+        <View
           style={[
-            styles.messageText,
-            { color: isUser ? colors.primaryForeground : colors.foreground },
+            styles.messageBubble,
+            { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          {message.content}
-        </Text>
-      </View>
+          {messageText}
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -165,6 +179,16 @@ function MessageRow({
 export default function StudyChatScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const suggestionBackgrounds = [
+    colors.rainbowPalePink,
+    colors.rainbowPaleBlue,
+    colors.rainbowPaleYellow,
+  ];
+  const suggestionForegrounds = [
+    colors.rainbowPink,
+    colors.rainbowBlue,
+    colors.rainbowOrange,
+  ];
   const conversationsRef = useRef<Conversation[]>([]);
   const messagesRef = useRef<StudyMessage[]>([]);
   const isStreamingRef = useRef(false);
@@ -412,6 +436,7 @@ export default function StudyChatScreen() {
   const topInset = insets.top + (Platform.OS === 'web' ? 67 : 0);
   const composerInset =
     Math.max(insets.bottom, 10) + (Platform.OS === 'web' ? 34 : 0);
+  const canSend = Boolean(input.trim() && !isStreaming && !loadingHistory);
 
   return (
     <KeyboardAvoidingView
@@ -419,6 +444,18 @@ export default function StudyChatScreen() {
       behavior="padding"
       keyboardVerticalOffset={0}
     >
+      <LinearGradient
+        pointerEvents="none"
+        colors={[
+          colors.rainbowPalePink,
+          colors.rainbowPaleYellow,
+          colors.background,
+          colors.rainbowPaleBlue,
+        ]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.screenWash}
+      />
       <View style={[styles.header, { paddingTop: topInset, borderBottomColor: colors.border }]}>
         <Pressable
           accessibilityRole="button"
@@ -432,9 +469,23 @@ export default function StudyChatScreen() {
         <View style={styles.brand}>
           <Animated.View
             entering={ZoomIn.duration(450).springify()}
-            style={[styles.brandMark, { backgroundColor: colors.primary }]}
+            style={styles.brandMark}
           >
-            <Ionicons name="book-outline" size={17} color={colors.primaryForeground} />
+            <LinearGradient
+              colors={[
+                colors.rainbowPink,
+                colors.rainbowOrange,
+                colors.rainbowYellow,
+                colors.rainbowGreen,
+                colors.rainbowBlue,
+                colors.rainbowViolet,
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.brandGradient}
+            >
+              <Ionicons name="book-outline" size={17} color={colors.primaryForeground} />
+            </LinearGradient>
           </Animated.View>
           <View>
             <Text style={[styles.brandName, { color: colors.foreground }]}>Uni AI</Text>
@@ -464,12 +515,22 @@ export default function StudyChatScreen() {
         >
           <Animated.View
             entering={FadeInDown.duration(380)}
-            style={[styles.welcomeBadge, { backgroundColor: colors.accent }]}
           >
-            <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
-            <Text style={[styles.welcomeBadgeText, { color: colors.accentForeground }]}>
-              MADE FOR THE WAY YOU LEARN
-            </Text>
+            <LinearGradient
+              colors={[
+                colors.rainbowPalePink,
+                colors.rainbowPaleYellow,
+                colors.rainbowPaleBlue,
+              ]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={styles.welcomeBadge}
+            >
+              <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
+              <Text style={[styles.welcomeBadgeText, { color: colors.accentForeground }]}>
+                MADE FOR THE WAY YOU LEARN
+              </Text>
+            </LinearGradient>
           </Animated.View>
           <Animated.Text
             entering={FadeInDown.delay(90).duration(440)}
@@ -477,6 +538,19 @@ export default function StudyChatScreen() {
           >
             What are you{'\n'}working on?
           </Animated.Text>
+          <LinearGradient
+            colors={[
+              colors.rainbowPink,
+              colors.rainbowOrange,
+              colors.rainbowYellow,
+              colors.rainbowGreen,
+              colors.rainbowBlue,
+              colors.rainbowViolet,
+            ]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={styles.rainbowUnderline}
+          />
           <Animated.Text
             entering={FadeInDown.delay(170).duration(440)}
             style={[styles.welcomeSubtitle, { color: colors.mutedForeground }]}
@@ -505,11 +579,16 @@ export default function StudyChatScreen() {
                     },
                   ]}
                 >
-                  <View style={[styles.suggestionIcon, { backgroundColor: colors.accent }]}>
+                  <View
+                    style={[
+                      styles.suggestionIcon,
+                      { backgroundColor: suggestionBackgrounds[index] },
+                    ]}
+                  >
                     <Ionicons
                       name={item.icon as keyof typeof Ionicons.glyphMap}
                       size={19}
-                      color={colors.primary}
+                      color={suggestionForegrounds[index]}
                     />
                   </View>
                   <View style={styles.suggestionCopy}>
@@ -646,7 +725,7 @@ export default function StudyChatScreen() {
               styles.sendButton,
               {
                 backgroundColor:
-                  input.trim() && !isStreaming ? colors.primary : colors.muted,
+                  canSend ? 'transparent' : colors.muted,
                 opacity: pressed ? 0.75 : 1,
                 transform: [{ scale: pressed ? 0.92 : 1 }],
               },
@@ -654,6 +733,15 @@ export default function StudyChatScreen() {
           >
             {isStreaming ? (
               <ActivityIndicator size="small" color={colors.primaryForeground} />
+            ) : canSend ? (
+              <LinearGradient
+                colors={[colors.rainbowBlue, colors.rainbowViolet, colors.rainbowPink]}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={styles.sendGradient}
+              >
+                <Ionicons name="arrow-up" size={19} color={colors.primaryForeground} />
+              </LinearGradient>
             ) : (
               <Ionicons
                 name="arrow-up"
@@ -770,6 +858,7 @@ export default function StudyChatScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  screenWash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   header: {
     minHeight: 70,
     paddingHorizontal: 18,
@@ -783,6 +872,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandMark: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  brandGradient: { width: '100%', height: '100%', borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   brandName: { fontSize: 16, fontWeight: '700', letterSpacing: -0.3 },
   brandCaption: { fontSize: 11, marginTop: 2 },
   emptyScroll: { flex: 1 },
@@ -790,6 +880,7 @@ const styles = StyleSheet.create({
   welcomeBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 99 },
   welcomeBadgeText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.8 },
   welcomeTitle: { fontSize: 37, lineHeight: 42, fontWeight: '700', letterSpacing: -1.4, marginTop: 19 },
+  rainbowUnderline: { width: 148, height: 6, borderRadius: 99, marginTop: 12 },
   welcomeSubtitle: { fontSize: 15, lineHeight: 22, marginTop: 9, maxWidth: 370 },
   suggestions: { gap: 10, marginTop: 26 },
   suggestionCard: { minHeight: 69, borderWidth: 1, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 11, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -805,6 +896,7 @@ const styles = StyleSheet.create({
   assistantRow: { justifyContent: 'flex-start' },
   assistantMark: { width: 27, height: 27, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   messageBubble: { maxWidth: '84%', borderWidth: 1, borderRadius: 20, paddingHorizontal: 15, paddingVertical: 12 },
+  userBubble: { borderWidth: 0 },
   messageText: { fontSize: 15, lineHeight: 22 },
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 36, paddingVertical: 13 },
   typingDots: { height: 16, flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -819,6 +911,7 @@ const styles = StyleSheet.create({
   composer: { minHeight: 54, borderWidth: 1, borderRadius: 21, flexDirection: 'row', alignItems: 'flex-end', padding: 7, gap: 7 },
   input: { flex: 1, minHeight: 38, maxHeight: 118, paddingHorizontal: 10, paddingTop: 10, paddingBottom: 9, fontSize: 15, lineHeight: 20 },
   sendButton: { width: 39, height: 39, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 1 },
+  sendGradient: { width: 39, height: 39, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   disclaimer: { alignSelf: 'center', fontSize: 10, paddingTop: 8, paddingBottom: 1 },
   modalRoot: { flex: 1, justifyContent: 'flex-end' },
   modalScrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(5, 15, 10, 0.42)' },

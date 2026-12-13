@@ -8,7 +8,7 @@
     "scheme": "uni-study-chat",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "backgroundColor": "#F5F6F0"
+      "backgroundColor": "#FFF9F4"
     },
     "ios": {
       "supportsTablet": false
