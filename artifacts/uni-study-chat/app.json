@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Uni AI",
+    "slug": "uni-study-chat",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "uni-study-chat",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#F5F6F0"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
