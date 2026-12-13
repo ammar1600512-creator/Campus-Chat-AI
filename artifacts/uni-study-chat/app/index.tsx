@@ -5,6 +5,17 @@ import type {
 } from '@workspace/api-client-react';
 import { fetch as expoFetch } from 'expo/fetch';
 import React, { useEffect, useRef, useState } from 'react';
+import Animated, {
+  FadeInDown,
+  FadeInUp,
+  ZoomIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   ActivityIndicator,
   Alert,
@@ -83,6 +94,34 @@ function readSseEvent(line: string): { content?: string; done?: boolean; error?:
   }
 }
 
+function TypingDot({ delay, color }: { delay: number; color: string }) {
+  const progress = useSharedValue(0.35);
+
+  useEffect(() => {
+    progress.value = withDelay(
+      delay,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 420 }),
+          withTiming(0.35, { duration: 420 }),
+        ),
+        -1,
+      ),
+    );
+  }, [delay, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scale: 0.8 + progress.value * 0.2 }],
+  }));
+
+  return (
+    <Animated.View
+      style={[styles.typingDot, { backgroundColor: color }, animatedStyle]}
+    />
+  );
+}
+
 function MessageRow({
   message,
   colors,
@@ -92,7 +131,10 @@ function MessageRow({
 }) {
   const isUser = message.role === 'user';
   return (
-    <View style={[styles.messageRow, isUser ? styles.userRow : styles.assistantRow]}>
+    <Animated.View
+      entering={FadeInUp.duration(260).springify()}
+      style={[styles.messageRow, isUser ? styles.userRow : styles.assistantRow]}
+    >
       {!isUser && (
         <View style={[styles.assistantMark, { backgroundColor: colors.accent }]}>
           <Ionicons name="sparkles-outline" size={15} color={colors.primary} />
@@ -116,7 +158,7 @@ function MessageRow({
           {message.content}
         </Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -388,9 +430,12 @@ export default function StudyChatScreen() {
           <Ionicons name="time-outline" size={22} color={colors.foreground} />
         </Pressable>
         <View style={styles.brand}>
-          <View style={[styles.brandMark, { backgroundColor: colors.primary }]}>
+          <Animated.View
+            entering={ZoomIn.duration(450).springify()}
+            style={[styles.brandMark, { backgroundColor: colors.primary }]}
+          >
             <Ionicons name="book-outline" size={17} color={colors.primaryForeground} />
-          </View>
+          </Animated.View>
           <View>
             <Text style={[styles.brandName, { color: colors.foreground }]}>Uni AI</Text>
             <Text style={[styles.brandCaption, { color: colors.mutedForeground }]}>
@@ -417,53 +462,67 @@ export default function StudyChatScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.welcomeBadge, { backgroundColor: colors.accent }]}>
+          <Animated.View
+            entering={FadeInDown.duration(380)}
+            style={[styles.welcomeBadge, { backgroundColor: colors.accent }]}
+          >
             <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
             <Text style={[styles.welcomeBadgeText, { color: colors.accentForeground }]}>
               MADE FOR THE WAY YOU LEARN
             </Text>
-          </View>
-          <Text style={[styles.welcomeTitle, { color: colors.foreground }]}>
+          </Animated.View>
+          <Animated.Text
+            entering={FadeInDown.delay(90).duration(440)}
+            style={[styles.welcomeTitle, { color: colors.foreground }]}
+          >
             What are you{'\n'}working on?
-          </Text>
-          <Text style={[styles.welcomeSubtitle, { color: colors.mutedForeground }]}>
+          </Animated.Text>
+          <Animated.Text
+            entering={FadeInDown.delay(170).duration(440)}
+            style={[styles.welcomeSubtitle, { color: colors.mutedForeground }]}
+          >
             Bring a tough topic, a page of notes, or a question from class. We’ll work through it together.
-          </Text>
+          </Animated.Text>
 
           <View style={styles.suggestions}>
-            {suggestions.map((item) => (
-              <Pressable
+            {suggestions.map((item, index) => (
+              <Animated.View
                 key={item.mode}
-                accessibilityRole="button"
-                testID={`suggestion-${item.mode}`}
-                onPress={() => startSuggestion(item.prompt, item.mode)}
-                disabled={loadingHistory || isStreaming}
-                style={({ pressed }) => [
-                  styles.suggestionCard,
-                  {
-                    backgroundColor: colors.card,
-                    borderColor: colors.border,
-                    opacity: pressed ? 0.75 : 1,
-                  },
-                ]}
+                entering={FadeInUp.delay(250 + index * 90).duration(420)}
               >
-                <View style={[styles.suggestionIcon, { backgroundColor: colors.accent }]}>
-                  <Ionicons
-                    name={item.icon as keyof typeof Ionicons.glyphMap}
-                    size={19}
-                    color={colors.primary}
-                  />
-                </View>
-                <View style={styles.suggestionCopy}>
-                  <Text style={[styles.suggestionTitle, { color: colors.foreground }]}>
-                    {item.title}
-                  </Text>
-                  <Text style={[styles.suggestionSubtitle, { color: colors.mutedForeground }]}>
-                    {item.subtitle}
-                  </Text>
-                </View>
-                <Ionicons name="arrow-up-outline" size={17} color={colors.mutedForeground} />
-              </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  testID={`suggestion-${item.mode}`}
+                  onPress={() => startSuggestion(item.prompt, item.mode)}
+                  disabled={loadingHistory || isStreaming}
+                  style={({ pressed }) => [
+                    styles.suggestionCard,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.border,
+                      opacity: pressed ? 0.84 : 1,
+                      transform: [{ scale: pressed ? 0.985 : 1 }],
+                    },
+                  ]}
+                >
+                  <View style={[styles.suggestionIcon, { backgroundColor: colors.accent }]}>
+                    <Ionicons
+                      name={item.icon as keyof typeof Ionicons.glyphMap}
+                      size={19}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View style={styles.suggestionCopy}>
+                    <Text style={[styles.suggestionTitle, { color: colors.foreground }]}>
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.suggestionSubtitle, { color: colors.mutedForeground }]}>
+                      {item.subtitle}
+                    </Text>
+                  </View>
+                  <Ionicons name="arrow-up-outline" size={17} color={colors.mutedForeground} />
+                </Pressable>
+              </Animated.View>
             ))}
           </View>
 
@@ -488,7 +547,11 @@ export default function StudyChatScreen() {
             isStreaming && !messages.some((message) => message.role === 'assistant' && message.id === messages[messages.length - 1]?.id)
               ? (
                 <View style={styles.typingRow}>
-                  <ActivityIndicator size="small" color={colors.primary} />
+                  <View style={styles.typingDots}>
+                    <TypingDot delay={0} color={colors.primary} />
+                    <TypingDot delay={150} color={colors.primary} />
+                    <TypingDot delay={300} color={colors.primary} />
+                  </View>
                   <Text style={[styles.typingText, { color: colors.mutedForeground }]}>
                     Thinking through it…
                   </Text>
@@ -585,6 +648,7 @@ export default function StudyChatScreen() {
                 backgroundColor:
                   input.trim() && !isStreaming ? colors.primary : colors.muted,
                 opacity: pressed ? 0.75 : 1,
+                transform: [{ scale: pressed ? 0.92 : 1 }],
               },
             ]}
           >
@@ -743,6 +807,8 @@ const styles = StyleSheet.create({
   messageBubble: { maxWidth: '84%', borderWidth: 1, borderRadius: 20, paddingHorizontal: 15, paddingVertical: 12 },
   messageText: { fontSize: 15, lineHeight: 22 },
   typingRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 36, paddingVertical: 13 },
+  typingDots: { height: 16, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  typingDot: { width: 6, height: 6, borderRadius: 3 },
   typingText: { fontSize: 13 },
   composerArea: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, paddingHorizontal: 14 },
   modeList: { gap: 8, paddingBottom: 10 },
